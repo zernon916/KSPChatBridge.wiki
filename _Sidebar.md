@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Installation](Installation)
+- [Local AI Setup](Local-AI-Setup)
 - [Quick Start](Quick-Start)
 - [Captain's Orders](Captains-Orders)
 - [Autopilots](Autopilots)

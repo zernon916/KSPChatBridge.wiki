@@ -29,6 +29,7 @@ The AI can be a local model in LM Studio (free, private, needs a decent GPU) or 
 ## Where to next
 
 - [Installation](Installation): CKAN or manual install, kRPC, the Python bridge, picking an AI
+- [Local AI Setup](Local-AI-Setup): free, offline AI with LM Studio or Ollama, and which model to pick
 - [Quick Start](Quick-Start): your first chat-flown flight in about five minutes
 - [Captain's Orders](Captains-Orders): every command the bridge understands directly
 - [Autopilots](Autopilots): planes, propellers, helicopters and rockets

@@ -64,6 +64,8 @@ Small, direct orders like "gear down", "heading 090" or "throttle 60" are unders
 
 ### Local: LM Studio (free, private, needs a GPU)
 
+Step-by-step setup for LM Studio and Ollama, plus which model to pick for your graphics card: [Local AI Setup](Local-AI-Setup).
+
 1. Install [LM Studio](https://lmstudio.ai/) and download a model with tool-calling support.
 2. Load it. The bridge uses **whichever model is loaded** in LM Studio. If nothing is loaded, it starts the LM Studio server on port 1234 and loads `qwen/qwen3.5-9b` with a 16k context through LM Studio's `lms` command-line tool.
 
@@ -102,7 +104,7 @@ Then restart the bridge (quit and restart KSP, or run `powershell -File tools\re
 | ChatGPT (API) | `OPENAI_API_KEY` | `gpt-4.1-mini` | Paid. |
 | OpenRouter | `OPENROUTER_API_KEY` | `openrouter/free` | Free models, about 50 requests a day. |
 | Hugging Face | `HF_TOKEN` (needs "Inference Providers" permission) | `openai/gpt-oss-120b:fastest` | Little or no free credit. |
-| Ollama | none (`ollama serve` on this PC) | first installed model | Local alternative to LM Studio. `OLLAMA_MODEL` picks one. |
+| Ollama | none (`ollama serve` on this PC) | first installed model | Local alternative to LM Studio. `OLLAMA_MODEL` picks one. See [Local AI Setup](Local-AI-Setup). |
 | Custom | `CUSTOM_AI_URL`, `CUSTOM_AI_MODEL`, optional `CUSTOM_AI_KEY` | whatever you set | Any OpenAI-compatible server: Mistral, DeepSeek, xAI, Anthropic's compatibility endpoint, a local vLLM or llama.cpp. |
 
 Change a default model with the matching variable, for example `GROQ_MODEL=...` or `GEMINI_MODEL=...`. A backend without a key doesn't break anything; it just tells you which key to add. Free tiers change often and may use your prompts for training, so check the provider's terms.
