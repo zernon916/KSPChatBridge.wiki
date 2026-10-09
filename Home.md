@@ -1,4 +1,4 @@
-![AICS - KSP Chat Bridge](images/aics-header.jpg)
+![AICS - KSP Chat Bridge](https://raw.githubusercontent.com/wiki/zernon916/KSPChatBridge/images/aics-header.jpg)
 
 # AICS - KSP Chat Bridge
 
