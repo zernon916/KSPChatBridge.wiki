@@ -1,6 +1,6 @@
 # Installation
 
-AICS - KSP Chat Bridge has two halves: the **plugin** that lives in your KSP `GameData` folder, and the **bridge**, a Python program that does the thinking. CKAN and the release zip only install the plugin; the bridge always comes from the GitHub repository. Plan on about fifteen minutes, most of which is downloading an AI model if you go local.
+AICS - KSP Chat Bridge has two halves: the **plugin** that lives in your KSP `GameData` folder, and the **bridge**, the program that does the thinking. Since version 0.1.1 CKAN and the release zip install **both**: the bridge comes ready to run as `GameData/KSPChatBridge/Bridge/AICSBridge.exe`, so you don't need Python or the source code. Plan on about ten minutes, most of which is downloading an AI model if you go local.
 
 > **[COMMS] Bill (Eng):** Two halves, one mod. Like a rocket and its launch clamps. Except you keep both.
 
@@ -9,7 +9,7 @@ AICS - KSP Chat Bridge has two halves: the **plugin** that lives in your KSP `Ga
 - **Kerbal Space Program 1.12.x** (it's developed on 1.12.5).
 - **kRPC 0.6.x.** Required. The bridge talks to KSP only through kRPC.
 - **MechJeb2 + kRPC.MechJeb.** Optional but recommended. Rocket ascent, orbital maneuvers, targeted landings and docking use MechJeb. Planes, propeller craft, helicopters, the crew and the dashboard all work without it; the AICS menu just shows `no MJ` in grey.
-- **Python 3.12** on Windows (that's what it's built and tested on).
+- **Windows** (the bundled bridge is a Windows exe; on other systems run the bridge from source, see below).
 - **An AI backend**: LM Studio for a local model, or an API key for a cloud service. See below.
 
 ## Step 1: Install the plugin
@@ -23,7 +23,7 @@ Search for **AICS - KSP Chat Bridge** (identifier `KSPChatBridge`). CKAN pulls i
 ### Manually
 
 1. Download `KSPChatBridge-<version>.zip` from the [Releases page](https://github.com/zernon916/KSPChatBridge/releases).
-2. Unzip it into your KSP folder so you end up with `GameData/KSPChatBridge/Plugins/KSPChatBridge.dll`.
+2. Unzip it into your KSP folder so you end up with `GameData/KSPChatBridge/Plugins/KSPChatBridge.dll` and `GameData/KSPChatBridge/Bridge/AICSBridge.exe`.
 3. Install **kRPC** yourself (and, if you like, **MechJeb2** and **kRPC.MechJeb**; kRPC.MechJeb's DLL goes in `GameData/kRPC`).
 
 ## Step 2: Set up kRPC
@@ -35,17 +35,23 @@ The first time you start KSP with kRPC, open its server window and:
 
 Defaults are fine for everything else: address `127.0.0.1`, RPC port `50000`, stream port `50001`. If you change them, set `KRPC_ADDRESS`, `KRPC_RPC_PORT` and `KRPC_STREAM_PORT` for the bridge to match (see [Settings](Settings-and-Slash-Commands)).
 
-## Step 3: Install the bridge
+## Step 3: The bridge (nothing to do)
 
-1. Install **Python 3.12** from python.org. Tick "Add python.exe to PATH" in the installer, it saves a headache later.
-2. Get the code: `git clone https://github.com/zernon916/KSPChatBridge.git`, or download the repository as a zip from GitHub and unpack it somewhere permanent, for example `C:\Games\KSPChatBridge`.
-3. Open a command prompt in that folder and install the three Python packages it needs (krpc 0.6.0, protobuf, mcp):
+The plugin starts the bundled `AICSBridge.exe` in the background (no window) when KSP starts, if a bridge isn't already running, and stops it when KSP quits. If anything goes wrong, you'll see `[bridge] ...` lines in the chat window and details in `GameData/KSPChatBridge/PluginData/logs/bridge.log`.
+
+The bridge keeps your data in `GameData/KSPChatBridge/PluginData/`: API keys (`.env`), settings, playstyle notes, crew personalities and logs. Updates (and CKAN) leave that folder alone. Some antivirus tools are suspicious of PyInstaller-built programs in general; if yours complains, see *Build it yourself* below or run from source.
+
+### From source (developers, or if you'd rather not run an exe)
+
+1. Install **Python 3.12** from python.org (tick "Add python.exe to PATH").
+2. Get the code: `git clone https://github.com/zernon916/KSPChatBridge.git`, or download the repository as a zip and unpack it somewhere permanent, for example `C:\Games\KSPChatBridge`.
+3. In that folder run:
 
    ```
    python -m pip install --user -r requirements.txt
    ```
 
-4. Start KSP once and load a save. The plugin creates `GameData/KSPChatBridge/PluginData/bridge.cfg`. Quit KSP, open that file and set `bridge_dir` to the folder from step 2:
+4. Start KSP once so the plugin creates `GameData/KSPChatBridge/PluginData/bridge.cfg`. Quit KSP and set `bridge_dir` to the folder from step 2:
 
    ```
    autostart = true
@@ -54,9 +60,23 @@ Defaults are fine for everything else: address `127.0.0.1`, RPC port `50000`, st
    python = python
    ```
 
-   If `python` isn't on your PATH, put the full path to `python.exe` on the `python =` line.
+   If `python` isn't on your PATH, put the full path to `python.exe` on the `python =` line. With `bridge_dir` set, the plugin runs `python run_bridge.py serve` from your checkout instead of the bundled exe, and the bridge keeps its data (`.env`, logs, ...) in that folder. Leave `bridge_dir` empty to go back to the exe. You can also start it by hand with `start_bridge.cmd` or `python run_bridge.py serve`.
 
-From now on the plugin starts the bridge in a hidden window when KSP starts (if it isn't already running) and stops it when KSP quits. If anything goes wrong, you'll see `[bridge] ...` lines in the chat window. You can also start it by hand with `start_bridge.cmd` or `python run_bridge.py serve`.
+### Transparency: build it yourself
+
+The source code is public on GitHub, and `AICSBridge.exe` is built from exactly that source (`run_bridge.py` and the `kspchat` folder) with PyInstaller, nothing added. To build it yourself, run this in a clone of the repository:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\package_release.ps1
+```
+
+It sets up a private Python environment with the packages from `requirements.txt` plus PyInstaller, builds the plugin and the exe, and writes the release zip plus its SHA-256 checksums to `dist\`. The PyInstaller step on its own is:
+
+```
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name AICSBridge --icon assets\AICSBridge.ico --add-data "playstyle_notes.example.md;." --collect-submodules kspchat run_bridge.py
+```
+
+Every GitHub release lists the SHA-256 checksums of the zip and of `AICSBridge.exe`, so you can check your download. A rebuild won't match those hashes byte for byte (PyInstaller builds aren't reproducible), so to verify the code itself, read the source or run from source.
 
 ## Step 4: Pick an AI
 
@@ -83,9 +103,9 @@ Avoid models that can't do proper tool calls: they'll chat nicely and fly nothin
 
 ### Cloud (and other) backends: Groq, Gemini, OpenAI, OpenRouter, Hugging Face, Ollama, or anything OpenAI-compatible
 
-The easy way is in game: open **AICS -> Settings**, pick the backend, paste your key into the **API key** field and press **Save**. The bridge stores it in a `.env` file in the bridge folder and starts using it immediately, no restart. The field shows only the last four characters afterwards.
+The easy way is in game: open **AICS -> Settings**, pick the backend, paste your key into the **API key** field and press **Save**. The bridge stores it in a `.env` file (`GameData/KSPChatBridge/PluginData/.env` with the bundled exe, the repository folder when running from source) and starts using it immediately, no restart. The field shows only the last four characters afterwards.
 
-Or write the `.env` file yourself, one line per key, in the bridge folder (next to `run_bridge.py`). Only add the ones you use:
+Or write the `.env` file yourself, one line per key, in that same place (`PluginData`, or next to `run_bridge.py` from source). Only add the ones you use:
 
 ```
 GROQ_API_KEY=your-groq-key-here
@@ -95,7 +115,7 @@ OPENROUTER_API_KEY=your-openrouter-key-here
 HF_TOKEN=your-hugging-face-token-here
 ```
 
-Then restart the bridge (quit and restart KSP, or run `powershell -File tools\restart_bridge.ps1`).
+Then restart the bridge (quit and restart KSP; from source you can also run `powershell -File tools\restart_bridge.ps1`).
 
 | Backend | Key | Default model | Notes |
 |---|---|---|---|
