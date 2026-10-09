@@ -1,3 +1,5 @@
+![AICS - KSP Chat Bridge](images/aics-header.jpg)
+
 # AICS - KSP Chat Bridge
 
 **AICS - KSP Chat Bridge** (repo and CKAN name: `KSPChatBridge`) lets you talk to your Kerbal Space Program craft in plain English and have something sensible happen. You type "gear down", "climb to 3000" or "land at the Island Airfield" into a little chat window in KSP, and a co-pilot running on your own PC does it through kRPC (and MechJeb, when you have it).
